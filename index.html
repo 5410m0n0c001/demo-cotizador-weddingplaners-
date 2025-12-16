@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#07090c" />
+    <meta name="robots" content="noindex, nofollow" />
+
+    <title>Demo Cotizador</title>
+    <style>
+      :root {
+        --bg: #07090c;
+        --overlay: rgba(0, 0, 0, 0.58);
+        --overlay-2: rgba(0, 0, 0, 0.34);
+        --text: rgba(255, 255, 255, 0.92);
+        --muted: rgba(255, 255, 255, 0.68);
+        --green: #3dff7a;
+        --green-2: #12d95b;
+        --ring: rgba(61, 255, 122, 0.45);
+        --shadow: rgba(0, 0, 0, 0.55);
+      }
+
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        color: var(--text);
+        background: var(--bg);
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+        -webkit-text-size-adjust: 100%;
+        text-rendering: optimizeLegibility;
+      }
+
+      /* Fullscreen layout with safe-area support (iOS notch) */
+      .stage {
+        min-height: 100vh;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: calc(24px + env(safe-area-inset-top))
+          calc(18px + env(safe-area-inset-right))
+          calc(24px + env(safe-area-inset-bottom))
+          calc(18px + env(safe-area-inset-left));
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+      }
+
+      /* Background image (k.jpg) + blur, without modifying the file */
+      .stage::before {
+        content: "";
+        position: absolute;
+        inset: -24px;
+        background-image: url("k.jpg");
+        background-size: cover;
+        background-position: center;
+        filter: blur(18px) saturate(1.08) contrast(1.02);
+        transform: scale(1.06);
+        z-index: -2;
+      }
+
+      /* Dark overlay for contrast + subtle vignette */
+      .stage::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(80% 70% at 50% 35%, var(--overlay-2), transparent 60%),
+          linear-gradient(180deg, rgba(0, 0, 0, 0.68), rgba(0, 0, 0, 0.62));
+        z-index: -1;
+      }
+
+      .card {
+        width: min(540px, 100%);
+        display: grid;
+        gap: 18px;
+        text-align: center;
+      }
+
+      .title {
+        margin: 0;
+        font-weight: 760;
+        letter-spacing: 0.2px;
+        font-size: clamp(20px, 3.8vw, 28px);
+        line-height: 1.18;
+        text-shadow: 0 14px 40px var(--shadow);
+      }
+
+      .subtitle {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+
+      /* Primary CTA (anchor behaves as a button) */
+      .cta {
+        appearance: none;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: linear-gradient(180deg, rgba(61, 255, 122, 0.18), rgba(18, 217, 91, 0.12));
+        color: rgba(255, 255, 255, 0.96);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 62px;
+        padding: 16px 18px;
+        border-radius: 16px;
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 18px;
+        letter-spacing: 0.2px;
+        box-shadow:
+          0 18px 55px rgba(0, 0, 0, 0.55),
+          0 0 0 0 rgba(61, 255, 122, 0);
+        transform: translateZ(0);
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Glow layer */
+      .cta::before {
+        content: "";
+        position: absolute;
+        inset: -2px;
+        background:
+          radial-gradient(80% 120% at 50% 0%, rgba(61, 255, 122, 0.55), transparent 55%),
+          radial-gradient(90% 140% at 50% 100%, rgba(61, 255, 122, 0.22), transparent 60%);
+        opacity: 0.85;
+        filter: blur(8px);
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .cta > span {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Breathing / pulse animation (hypnotic, premium) */
+      @media (prefers-reduced-motion: no-preference) {
+        .cta {
+          animation: breathe 2.6s ease-in-out infinite;
+        }
+        .cta::before {
+          animation: glow 2.6s ease-in-out infinite;
+        }
+      }
+
+      @keyframes breathe {
+        0%, 100% {
+          box-shadow:
+            0 18px 55px rgba(0, 0, 0, 0.55),
+            0 0 0 0 rgba(61, 255, 122, 0.0);
+          transform: translateY(0) scale(1);
+          border-color: rgba(255, 255, 255, 0.12);
+        }
+        50% {
+          box-shadow:
+            0 22px 70px rgba(0, 0, 0, 0.62),
+            0 0 0 10px rgba(61, 255, 122, 0.06);
+          transform: translateY(-1px) scale(1.01);
+          border-color: rgba(61, 255, 122, 0.35);
+        }
+      }
+
+      @keyframes glow {
+        0%, 100% { opacity: 0.70; }
+        50% { opacity: 1; }
+      }
+
+      .cta:focus-visible {
+        outline: none;
+        box-shadow:
+          0 18px 55px rgba(0, 0, 0, 0.55),
+          0 0 0 4px var(--ring);
+      }
+
+      .cta:active {
+        transform: translateY(0) scale(0.995);
+      }
+
+      .fineprint {
+        margin: 0;
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.55);
+        text-shadow: 0 14px 40px var(--shadow);
+      }
+
+      /* Prevent long-press selection artifacts on some WebViews */
+      .title, .subtitle, .fineprint { -webkit-user-select: none; user-select: none; }
+    </style>
+  </head>
+
+  <body>
+    <main class="stage" role="main">
+      <section class="card" aria-label="Acceso a demo">
+        <h1 class="title">Accede a la demo en una nueva pestaña</h1>
+        <p class="subtitle">Toca el botón para abrir el cotizador. No hay redirecciones automáticas.</p>
+
+        <a
+          class="cta"
+          href="http://k4c4c8s4w080w4gosckg84o0.72.62.129.94.sslip.io/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>Demo Cotizador</span>
+        </a>
+
+        <p class="fineprint">Se abrirá en una nueva pestaña para máxima compatibilidad en móviles y WebViews.</p>
+      </section>
+    </main>
+
+    <script>
+      // No automatic redirects. Only user-initiated navigation through the anchor click.
+      // Keep JS minimal for performance and WebView stability.
+      (function () {
+        var a = document.querySelector('.cta');
+        if (!a) return;
+        // Defensive: ensure required attributes stay enforced even if some WebViews mutate DOM.
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener noreferrer');
+      })();
+    </script>
+  </body>
+</html>
